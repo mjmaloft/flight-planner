@@ -108,7 +108,7 @@ footer{margin-top:22px;font-size:13px;color:var(--mute)}
   <div class="scroll"><table id="tbl" hidden><thead><tr><th>Time</th><th>Sun</th><th>Light</th><th>Clouds L / M / H</th><th>Wind</th><th>Gust</th><th class="st">Fly?</th><th class="st">ND pick</th></tr></thead><tbody></tbody></table></div>
   <p class="small">Wind is the forecast at your chosen altitude; gusts are only forecast at 10 m, so "Fly?" uses whichever is higher. ND picks estimate scene brightness from forecast sunlight for your recipe at base ISO; check the histogram before recording.</p>
 </section>
-<footer>Specs from DJI's published Mavic 4 Pro and Mini 5 Pro spec sheets. Forecast data from <a href="https://open-meteo.com/" style="color:var(--sky)">Open-Meteo</a>. Settings stay on this device.</footer>
+<footer>Specs from DJI's published Mavic 4 Pro, Mini 5 Pro and Air 3S spec sheets. Weather data by <a href="https://open-meteo.com/" style="color:var(--sky)">Open-Meteo.com</a> (CC BY 4.0). Sun position formulas adapted from <a href="https://github.com/mourner/suncalc" style="color:var(--sky)">SunCalc</a> by Vladimir Agafonkin (BSD-2-Clause). Inspired by <a href="https://afterglow.johnstonaerial.com/" style="color:var(--sky)">Afterglow</a> by Johnston Aerial. Settings stay on this device.</footer>
 </div>
 <script>
 {
@@ -127,20 +127,28 @@ const DRONES={
   m5p:{name:'DJI Mini 5 Pro',wind:[15,20],filters:[8,32,128],allI:false,
     prof:{normal:['Normal',100],hlg:['HLG',100],dlogm:['D-Log M',100]},
     rate:{h265:['H.265','10-bit 4:2:0','up to 130 Mbps'],h264:['H.264','8-bit 4:2:0','up to 130 Mbps']},
-    cams:{main:{name:'1-inch 24mm',ap:[1.8],apDef:1.8,res:[['4K 3840×2160',[...F24,120],['h265']],['FHD 1920×1080',[...F24,120,240],['h264','h265']]]}}}
+    cams:{main:{name:'1-inch 24mm',ap:[1.8],apDef:1.8,res:[['4K 3840×2160',[...F24,120],['h265']],['FHD 1920×1080',[...F24,120,240],['h264','h265']]]}}},
+  a3s:{name:'DJI Air 3S',wind:[18,22],filters:[8,32,128],allI:false,h264_10:true,
+    prof:{normal:['Normal',100],hlg:['HLG',100],dlogm:['D-Log M',100]},
+    rate:{h265:['H.265','10-bit 4:2:0','up to 130 Mbps'],h264:['H.264','8-bit 4:2:0','up to 130 Mbps']},
+    cams:{
+      wide:{name:'1-inch wide 24mm',ap:[1.8],apDef:1.8,res:[['4K 3840×2160',[...F24,120],['h265']],['FHD 1920×1080',[...F24,120,240],['h264','h265']],['2.7K vertical 1512×2688',F24,['h264','h265']]]},
+      mt:{name:'Medium tele 70mm',ap:[2.8],apDef:2.8,res:[['4K 3840×2160',[...F24,120],['h265']],['FHD 1920×1080',[...F24,120,240],['h264','h265']],['2.7K vertical 1512×2688',F24,['h264','h265']]]}}}
 };
-const SLOW={m4p:{hb:[120],mt:[120],tele:[100]},m5p:{main:[120,240]}};
+const SLOW={m4p:{hb:[120],mt:[120],tele:[100]},m5p:{main:[120,240]},a3s:{wide:[120,240],mt:[120,240]}};
 const ALLND=[4,8,16,32,64,128,256,1000];
 const SPOTS=[['Whipple Beach, Baxter',46.3437,-94.2853],['White Sand Lake, Baxter',46.357,-94.256],['Lum Park, Rice Lake (Brainerd)',46.3722,-94.1739],['Gull Lake (dam area)',46.4126,-94.3478],['North Long Lake',46.4505,-94.26],['Cross Lake',46.6597,-94.1136],['Stuart Lake',null,null]];
 const NTSC={24:'23.976',30:'29.97',48:'47.952',60:'59.94',120:'119.88',240:'239.76'};
-let S={drone:'m4p',cam:'hb',res:2,fps:30,prof:'dlogm',codec:'h265',ap:2.8,creator:false,own:{m4p:[8,16,32,64],m5p:[8,32,128]},wind:{m4p:[20,24],m5p:[15,20]},spot:'p0',lat:46.3437,lon:-94.2853,sess:'rise',alt:'120',my:[]};
+let S={drone:'m4p',cam:'hb',res:2,fps:30,prof:'dlogm',codec:'h265',ap:2.8,creator:false,own:{m4p:[8,16,32,64],m5p:[8,32,128],a3s:[8,32,128]},wind:{m4p:[20,24],m5p:[15,20],a3s:[18,22]},spot:'p0',lat:46.3437,lon:-94.2853,sess:'rise',alt:'120',my:[]};
 try{const s=JSON.parse(localStorage.getItem('mjmPlanner')||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('mjmPlanner',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(t)}</option>`;
 const stopsOf=n=>Math.log2(n);
 
-/* ---------- sun math (after SunCalc / NOAA) ---------- */
+/* ---------- sun math ----------
+   Sun position formulas adapted from SunCalc, (c) 2011-2015 Vladimir Agafonkin,
+   https://github.com/mourner/suncalc, BSD-2-Clause license. */
 const rad=Math.PI/180,e=rad*23.4397;
 function sunPos(date,lat,lon){const d=date/864e5-0.5+2440588-2451545,M=rad*(357.5291+0.98560028*d),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI,
   dec=Math.asin(Math.sin(L)*Math.sin(e)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),H=rad*(280.16+360.9856235*d)+lon*rad-ra,phi=lat*rad;
@@ -170,7 +178,7 @@ function fill(){
   if(!d.prof[S.prof])S.prof='dlogm';
   $('prof').innerHTML=Object.entries(d.prof).map(([k,v])=>opt(k,v[0],k===S.prof)).join('');
   const codecs=allowedCodecs();if(!codecs.includes(S.codec))S.codec=codecs.includes('h265')?'h265':codecs[0];
-  $('codec').innerHTML=codecs.map(k=>opt(k,d.rate[k][0]+' · '+d.rate[k][1],k===S.codec)).join('');
+  $('codec').innerHTML=codecs.map(k=>opt(k,d.rate[k][0]+' · '+bits(k),k===S.codec)).join('');
   if(!c.ap.includes(+S.ap))S.ap=c.apDef;
   $('apRow').hidden=false;$('ap').innerHTML=c.ap.map(a=>opt(a,'f/'+a+(c.ap.length===1?' (fixed)':''),a===+S.ap)).join('');$('ap').disabled=c.ap.length===1;
   const own=S.own[S.drone]||d.filters;
@@ -180,21 +188,23 @@ function fill(){
   $('lat').value=S.lat??'';$('lon').value=S.lon??'';$('sess').value=S.sess;$('alt').value=S.alt;
   recipe();
 }
+function bits(k){const d=D();return k==='h264'&&d.h264_10&&S.prof!=='normal'?'10-bit 4:2:0':d.rate[k][1]}
 function allowedCodecs(){const d=D(),r=CAM().res[S.res],slow=(SLOW[S.drone][S.cam]||[]).includes(+S.fps);
   let c=r[2].slice();if(!S.creator||!d.allI)c=c.filter(x=>x!=='allI');
-  if(S.prof!=='normal')c=c.filter(x=>x!=='h264');
-  if(S.drone==='m5p'&&slow)c=c.filter(x=>x!=='h264');
+  if(S.prof!=='normal'&&!d.h264_10)c=c.filter(x=>x!=='h264');
+  if((S.drone==='m5p'||S.drone==='a3s')&&slow)c=c.filter(x=>x!=='h264');
   return c.length?c:['h265']}
 function camEV(){const iso=D().prof[S.prof][1],t=1/(2*S.fps);return Math.log2(S.ap*S.ap/t)-Math.log2(iso/100)}
 function recipe(){
   const d=D(),c=CAM(),r=c.res[S.res],p=d.prof[S.prof],k=d.rate[S.codec],slow=(SLOW[S.drone][S.cam]||[]).includes(+S.fps);
   const shut=2*S.fps;
-  const rows=[['Mode',`${r[0]} @ ${S.fps}${NTSC[S.fps]?' ('+NTSC[S.fps]+')':''} fps`],['Profile',`${p[0]} · ${k[1]}`],['Codec',`${k[0]} · ${k[2]}`],['Shutter',`1/${shut} (180°)`],['ISO',`${p[1]} (base for ${p[0]})`],['Aperture',`f/${S.ap}`],['Light needed',`about EV ${camEV().toFixed(1)} before any ND`]];
+  const rows=[['Mode',`${r[0]} @ ${S.fps}${NTSC[S.fps]?' ('+NTSC[S.fps]+')':''} fps`],['Profile',`${p[0]} · ${bits(S.codec)}`],['Codec',`${k[0]} · ${k[2]}`],['Shutter',`1/${shut} (180°)`],['ISO',`${p[1]} (base for ${p[0]})`],['Aperture',`f/${S.ap}`],['Light needed',`about EV ${camEV().toFixed(1)} before any ND`]];
   $('recipe').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   const n=[];
   if(slow)n.push(`${S.fps} fps is a slow-motion mode: it plays back slowed down, and the ISO range is narrower.`);
   if(S.prof==='dlog')n.push('D-Log starts at ISO 400, two stops above D-Log M, so it needs more ND in bright light.');
-  if(S.prof!=='normal')n.push('10-bit color only records in H.265'+(d.allI?' or H.264 ALL-I':'')+'; 8-bit H.264 is for Normal color.');
+  if(S.prof!=='normal'&&!d.h264_10)n.push('10-bit color only records in H.265'+(d.allI?' or H.264 ALL-I':'')+'; 8-bit H.264 is for Normal color.');
+  if(S.drone==='a3s')n.push('On the Air 3S, 4K and slow motion record in H.265 only; FHD and 2.7K vertical can use H.264 (10-bit in HLG and D-Log M).');
   if(S.drone==='m5p')n.push('On the Mini 5 Pro, 4K and slow motion record in H.265 only.');
   if(S.drone==='m4p'&&!S.creator)n.push('H.264 ALL-I (10-bit 4:2:2) is only on the Mavic 4 Pro 512GB Creator Combo; tick the box above if that’s yours.');
   if(S.codec==='allI')n.push('ALL-I fills storage fast: about 9 GB a minute at the 1200 Mbps maximum.');
