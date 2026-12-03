@@ -10,7 +10,10 @@
    PICTURE: a compass rose with the sun's bearing and the headings to fly, beside the camera recipe
    COLOUR and TYPE: MJM Aloft plum, coral sun, sky-blue headings; Fredoka titles, Nunito body
    LAYOUT: inputs left, compass and recipe right; hour-by-hour table below; stacks on phones */
-:root{color-scheme:dark;--bg:#1d1829;--panel:#28213d;--panel2:#30284a;--ink:#f6f1ff;--mute:#bdb2da;--acc:#ff7a59;--sky:#7cc6ff;--ok:#5fd39a;--warn:#ffc857;--bad:#ff6b6b;--line:rgba(255,255,255,.12)}
+:root{color-scheme:dark;--bg:#1d1829;--panel:#28213d;--panel2:#30284a;--field:#1a1527;--tile:#1f1930;--ink:#f6f1ff;--mute:#bdb2da;--acc:#ff7a59;--sky:#7cc6ff;--ok:#5fd39a;--warn:#ffc857;--bad:#ff6b6b;--line:rgba(255,255,255,.12);--on:#4a3d70;--dim:#6b4a5e}
+:root[data-t=sunny]{color-scheme:light;--bg:#ffffff;--panel:#f2f4f7;--panel2:#e4e8ee;--field:#ffffff;--tile:#e7ebf0;--ink:#0b0f14;--mute:#3a4450;--acc:#c2410c;--sky:#0b5cad;--ok:#17703a;--warn:#8a5a00;--bad:#b42318;--line:rgba(0,0,0,.22);--on:#c9d9f2;--dim:#9aa3ad}
+:root[data-t=night]{color-scheme:dark;--bg:#000000;--panel:#120404;--panel2:#1e0707;--field:#0a0202;--tile:#180505;--ink:#ff5d4f;--mute:#b8433a;--acc:#ff3b2f;--sky:#ff8b7d;--ok:#ff7466;--warn:#ff9f8a;--bad:#ff2d20;--line:rgba(255,70,50,.28);--on:#3a0c0a;--dim:#5a1a16}
+:root[data-t=dawn]{color-scheme:light;--bg:#f7eef3;--panel:#fff8f4;--panel2:#f3e3ea;--field:#ffffff;--tile:#f4e8ee;--ink:#2a1f3d;--mute:#6a5a7b;--acc:#d9542f;--sky:#3361c4;--ok:#24804f;--warn:#9a6400;--bad:#c03636;--line:rgba(42,31,61,.16);--on:#e7d5f3;--dim:#c2b2c9}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -23,14 +26,14 @@ h2{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .stack{display:grid;gap:16px}
 label{display:block;font-weight:700;font-size:14px;color:var(--mute);margin:10px 0 4px}
-select,input{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:#1a1527;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+select,input{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
 input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--acc);margin:0}
 select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
 .chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600;color:var(--ink);font-size:15px}
 button{font:700 15px Nunito,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
-button.on{background:#4a3d70;border-color:var(--sky)}
+button.on{background:var(--on);border-color:var(--sky)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:38px;padding:0 10px}
 .recipe{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
@@ -40,11 +43,11 @@ button.on{background:#4a3d70;border-color:var(--sky)}
 .compassWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
 #compass{width:100%;aspect-ratio:1;display:block}
 .heads{display:grid;gap:8px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1f1930;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .head b{font:600 26px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}.head span{font-size:14px;color:var(--mute)}
 .head.sun b{color:var(--acc)}.head.fr b{color:var(--sky)}
 .times{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:8px;margin-top:12px}
-.times div{background:#1f1930;border-radius:10px;padding:6px 10px}.times small{display:block;color:var(--mute);font-size:13px}.times b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.times div{background:var(--tile);border-radius:10px;padding:6px 10px}.times small{display:block;color:var(--mute);font-size:13px}.times b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -52,9 +55,13 @@ th{color:var(--mute);font-size:13px;font-weight:700}
 th:first-child,td:first-child{text-align:left}
 td.st{text-align:left}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px}
-.go{background:rgba(95,211,154,.18);color:var(--ok)}.caution{background:rgba(255,200,87,.18);color:var(--warn)}.nogo{background:rgba(255,107,107,.2);color:var(--bad)}
-.nd{background:rgba(124,198,255,.16);color:var(--sky)}
-tr.now td{background:rgba(255,122,89,.08)}
+.go{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.caution{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}.nogo{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.nd{background:color-mix(in srgb,var(--sky) 16%,transparent);color:var(--sky)}
+.themes{display:flex;gap:6px;margin-inline-start:auto}.themes button{min-height:38px;padding:0 12px;font-size:14px}
+.results{display:grid;gap:6px;margin-top:8px}.results button{text-align:left;font-weight:600}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 input{flex:1}
+textarea{width:100%;font:14px Nunito,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:70px;margin-top:6px}
+tr.now td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
 #fcMsg{color:var(--mute)}
 .small{font-size:13px;color:var(--mute)}
 footer{margin-top:22px;font-size:13px;color:var(--mute)}
@@ -62,7 +69,7 @@ footer{margin-top:22px;font-size:13px;color:var(--mute)}
 @media(max-width:520px){.compassWrap{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:1fr 1fr}.head b{font-size:22px}}
 </style></head><body>
 <div class="wrap">
-<header><h1>MJM Aloft <span>Flight Planner</span></h1><p>Camera recipe, sun headings and ND picks for the next flight. Private test version.</p></header>
+<header><h1>MJM Aloft <span>Flight Planner</span></h1><p>Camera recipe, sun headings and ND picks for the next flight. Private test version.</p><div class="themes" id="themes" role="group" aria-label="Color theme"><button data-t="dark">Dark</button><button data-t="sunny">Sunny</button><button data-t="dawn">Dawn</button><button data-t="night">Night red</button></div></header>
 <div class="grid">
   <div class="stack">
     <section class="card">
@@ -76,10 +83,19 @@ footer{margin-top:22px;font-size:13px;color:var(--mute)}
     </section>
     <section class="card">
       <h2>Where and when</h2>
-      <label for="spot">Spot</label><select id="spot"></select>
+      <label for="q">Find a place or ZIP code</label>
+      <div class="row2"><input id="q" placeholder="e.g. 56425 or Brainerd, MN" enterkeyhint="search"><button id="bFind">Find</button></div>
+      <div class="results" id="results"></div>
+      <label for="spot">My spots</label><select id="spot"></select>
       <div class="two"><div><label for="lat">Latitude</label><input id="lat" inputmode="decimal"></div><div><label for="lon">Longitude</label><input id="lon" inputmode="decimal"></div></div>
-      <div class="seg" style="margin-top:10px"><button id="bLoc">Use my location</button><button id="bSave">Save as spot</button></div>
+      <div class="seg" style="margin-top:10px"><button id="bLoc">Use my location</button><button id="bSave">Save as spot</button><button id="bDel" hidden>Delete spot</button></div>
       <p class="note" id="spotNote"></p>
+      <details style="margin-top:8px"><summary class="small" style="cursor:pointer">Copy my spots to another device</summary>
+        <p class="note">Your spots are saved only on this device. Copy the link, open it on your other phone or computer, and they’ll be added there. Anyone with the link can see those spots, so keep it to yourself.</p>
+        <div class="seg"><button id="bExport">Copy my spots link</button></div>
+        <textarea id="impTxt" placeholder="Or paste a spots link here"></textarea>
+        <div class="seg" style="margin-top:6px"><button id="bImport">Add spots from link</button></div>
+      </details>
       <div class="two"><div><label for="date">Date</label><input type="date" id="date"></div><div><label for="sess">Session</label><select id="sess"><option value="rise">Sunrise</option><option value="set">Sunset</option><option value="day">Whole day</option></select></div></div>
       <label for="tm">Flight time for headings</label><input type="time" id="tm">
       <div class="three"><div><label for="wc">Caution mph</label><input id="wc" inputmode="numeric"></div><div><label for="wn">No-go mph</label><input id="wn" inputmode="numeric"></div><div><label for="alt">Altitude</label><select id="alt"><option value="80">80 m (262 ft)</option><option value="120" selected>120 m (394 ft)</option></select></div></div>
@@ -108,7 +124,7 @@ footer{margin-top:22px;font-size:13px;color:var(--mute)}
   <div class="scroll"><table id="tbl" hidden><thead><tr><th>Time</th><th>Sun</th><th>Light</th><th>Clouds L / M / H</th><th>Wind</th><th>Gust</th><th class="st">Fly?</th><th class="st">ND pick</th></tr></thead><tbody></tbody></table></div>
   <p class="small">Wind is the forecast at your chosen altitude; gusts are only forecast at 10 m, so "Fly?" uses whichever is higher. ND picks estimate scene brightness from forecast sunlight for your recipe at base ISO; check the histogram before recording.</p>
 </section>
-<footer>Specs from DJI's published Mavic 4 Pro, Mini 5 Pro and Air 3S spec sheets. Weather data by <a href="https://open-meteo.com/" style="color:var(--sky)">Open-Meteo.com</a> (CC BY 4.0). Sun position formulas adapted from <a href="https://github.com/mourner/suncalc" style="color:var(--sky)">SunCalc</a> by Vladimir Agafonkin (BSD-2-Clause). Inspired by <a href="https://afterglow.johnstonaerial.com/" style="color:var(--sky)">Afterglow</a> by Johnston Aerial. Settings stay on this device.</footer>
+<footer>Specs from DJI's published Mavic 4 Pro, Mini 5 Pro and Air 3S spec sheets. Weather data by <a href="https://open-meteo.com/" style="color:var(--sky)">Open-Meteo.com</a> (CC BY 4.0). Sun position formulas adapted from <a href="https://github.com/mourner/suncalc" style="color:var(--sky)">SunCalc</a> by Vladimir Agafonkin (BSD-2-Clause). Place search based on GeoNames. Inspired by <a href="https://afterglow.johnstonaerial.com/" style="color:var(--sky)">Afterglow</a> by Johnston Aerial. Settings stay on this device.</footer>
 </div>
 <script>
 {
@@ -137,9 +153,8 @@ const DRONES={
 };
 const SLOW={m4p:{hb:[120],mt:[120],tele:[100]},m5p:{main:[120,240]},a3s:{wide:[120,240],mt:[120,240]}};
 const ALLND=[4,8,16,32,64,128,256,1000];
-const SPOTS=[['Whipple Beach, Baxter',46.3437,-94.2853],['White Sand Lake, Baxter',46.357,-94.256],['Lum Park, Rice Lake (Brainerd)',46.3722,-94.1739],['Gull Lake (dam area)',46.4126,-94.3478],['North Long Lake',46.4505,-94.26],['Cross Lake',46.6597,-94.1136],['Stuart Lake',null,null]];
 const NTSC={24:'23.976',30:'29.97',48:'47.952',60:'59.94',120:'119.88',240:'239.76'};
-let S={drone:'m4p',cam:'hb',res:2,fps:30,prof:'dlogm',codec:'h265',ap:2.8,creator:false,own:{m4p:[8,16,32,64],m5p:[8,32,128],a3s:[8,32,128]},wind:{m4p:[20,24],m5p:[15,20],a3s:[18,22]},spot:'p0',lat:46.3437,lon:-94.2853,sess:'rise',alt:'120',my:[]};
+let S={drone:'m4p',cam:'hb',res:2,fps:30,prof:'dlogm',codec:'h265',ap:2.8,creator:false,own:{m4p:[8,16,32,64],m5p:[8,32,128],a3s:[8,32,128]},wind:{m4p:[20,24],m5p:[15,20],a3s:[18,22]},spot:'c',lat:null,lon:null,theme:'dark',sess:'rise',alt:'120',my:[]};
 try{const s=JSON.parse(localStorage.getItem('mjmPlanner')||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('mjmPlanner',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,7 +199,10 @@ function fill(){
   const own=S.own[S.drone]||d.filters;
   $('filters').innerHTML=ALLND.map(n=>`<button data-n="${n}" class="${own.includes(n)?'on':''}" aria-pressed="${own.includes(n)}">ND${n}</button>`).join('');
   const w=S.wind[S.drone]||d.wind;$('wc').value=w[0];$('wn').value=w[1];
-  $('spot').innerHTML=SPOTS.map((s,i)=>opt('p'+i,s[0]+(s[1]==null?' (set location)':''),S.spot==='p'+i)).join('')+S.my.map((s,i)=>opt('m'+i,'★ '+s[0],S.spot==='m'+i)).join('')+opt('c','Custom location',S.spot==='c');
+  if(typeof S.spot!=='string'||S.spot[0]==='p'||(S.spot[0]==='m'&&!S.my[+S.spot.slice(1)]))S.spot='c';
+  $('spot').innerHTML=(S.my.length?'':opt('c','No saved spots yet',true))+S.my.map((s,i)=>opt('m'+i,'★ '+s[0],S.spot==='m'+i)).join('')+(S.my.length?opt('c','Other location (search, GPS or typed)',S.spot==='c'):'');
+  $('bDel').hidden=S.spot[0]!=='m';
+  document.documentElement.dataset.t=S.theme||'dark';for(const b of $('themes').children)b.className=b.dataset.t===(S.theme||'dark')?'on':'';
   $('lat').value=S.lat??'';$('lon').value=S.lon??'';$('sess').value=S.sess;$('alt').value=S.alt;
   recipe();
 }
@@ -226,14 +244,14 @@ function sceneEV(ghi){return ghi>2?Math.log2(ghi*120/2.5):null}
 /* ---------- compass ---------- */
 function compass(az,el){
   const cx=150,cy=150,R=118,pt=(a,r)=>[cx+r*Math.sin(a*rad),cy-r*Math.cos(a*rad)];
-  let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1f1930" stroke="rgba(255,255,255,.18)" stroke-width="2"/>`;
-  for(let a=0;a<360;a+=15){const[x1,y1]=pt(a,R),[x2,y2]=pt(a,R-(a%90?7:14));s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,${a%90?.25:.5})" stroke-width="2"/>`}
-  for(const[a,t]of[[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const[x,y]=pt(a,R-30);s+=`<text x="${x}" y="${y+6}" text-anchor="middle" fill="#bdb2da" font-family="Fredoka,sans-serif" font-size="18" font-weight="600">${t}</text>`}
-  const arrow=(a,col,w,dash)=>{const[x,y]=pt(a,R-4);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash?' stroke-dasharray="6 7"':''}/>`};
-  s+=arrow(az+90,'rgba(124,198,255,.55)',3,1)+arrow(az-90,'rgba(124,198,255,.55)',3,1)+arrow(az+180,'#7cc6ff',5)+arrow(az,'#ff7a59',5);
+  let s=`<circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--tile);stroke:var(--line)" stroke-width="2"/>`;
+  for(let a=0;a<360;a+=15){const[x1,y1]=pt(a,R),[x2,y2]=pt(a,R-(a%90?7:14));s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--mute);opacity:${a%90?.45:.9}" stroke-width="2"/>`}
+  for(const[a,t]of[[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const[x,y]=pt(a,R-30);s+=`<text x="${x}" y="${y+6}" text-anchor="middle" style="fill:var(--mute)" font-family="Fredoka,sans-serif" font-size="18" font-weight="600">${t}</text>`}
+  const arrow=(a,col,w,dash,op)=>{const[x,y]=pt(a,R-4);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" style="stroke:var(${col});opacity:${op||1}" stroke-width="${w}" stroke-linecap="round"${dash?' stroke-dasharray="6 7"':''}/>`};
+  s+=arrow(az+90,'--sky',3,1,.6)+arrow(az-90,'--sky',3,1,.6)+arrow(az+180,'--sky',5)+arrow(az,'--acc',5);
   const[sx,sy]=pt(az,R-4),up=el>-0.833;
-  s+=`<circle cx="${sx}" cy="${sy}" r="15" fill="${up?'#ff7a59':'#6b4a5e'}" stroke="#1d1829" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="6" fill="#f6f1ff"/>`;
-  s+=`<text x="${cx}" y="${cy+48}" text-anchor="middle" fill="#f6f1ff" font-family="Nunito,sans-serif" font-size="14" font-weight="700">Sun ${el.toFixed(1)}° ${Math.abs(el)<1?'on the horizon':el>0?'up':'below horizon'}</text>`;
+  s+=`<circle cx="${sx}" cy="${sy}" r="15" style="fill:var(${up?'--acc':'--dim'});stroke:var(--bg)" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="6" style="fill:var(--ink)"/>`;
+  s+=`<text x="${cx}" y="${cy+48}" text-anchor="middle" style="fill:var(--ink)" font-family="Nunito,sans-serif" font-size="14" font-weight="700">Sun ${el.toFixed(1)}° ${Math.abs(el)<1?'on the horizon':el>0?'up':'below horizon'}</text>`;
   $('compass').innerHTML=s}
 
 /* ---------- main render ---------- */
@@ -288,15 +306,34 @@ $('alt').onchange=e=>{S.alt=e.target.value;re()};
 $('sess').onchange=e=>{S.sess=e.target.value;$('tm').dataset.auto='1';re()};
 $('date').onchange=()=>{$('tm').dataset.auto='1';render()};
 $('tm').onchange=()=>{$('tm').dataset.auto='0';render()};
-function spotNote(){const s=S.spot;$('spotNote').textContent=typeof s==='string'&&s[0]==='p'?(SPOTS[+s.slice(1)][1]==null?'Location not set yet: use “Use my location” at the spot, then “Save as spot”.':'Approximate location. At the launch spot, tap “Use my location”, then “Save as spot” for exact headings.'):''}
-$('spot').onchange=e=>{const v=e.target.value;S.spot=v;if(v[0]==='p'){const s=SPOTS[+v.slice(1)];S.lat=s[1];S.lon=s[2]}else if(v[0]==='m'){const s=S.my[+v.slice(1)];S.lat=s[1];S.lon=s[2]}spotNote();re()};
+function spotNote(){$('spotNote').textContent=isFinite(parseFloat(S.lat))?'':'Search for a place or ZIP code, or tap “Use my location”. For exact headings, use your location at the launch spot and save it.'}
+$('spot').onchange=e=>{const v=e.target.value;S.spot=v;if(v[0]==='m'){const s=S.my[+v.slice(1)];S.lat=s[1];S.lon=s[2]}spotNote();re()};
+$('bDel').onclick=()=>{const i=+S.spot.slice(1);if(!S.my[i])return;const n=S.my[i][0];S.my.splice(i,1);S.spot='c';$('spotNote').textContent='Deleted “'+n+'”.';re()};
+async function find(){const q=$('q').value.trim(),box=$('results');if(!q)return;box.textContent='Searching…';
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q));const j=await r.json();const L=j.results||[];
+    if(!L.length){box.textContent='No matches. Try a town name or a 5-digit ZIP code.';return}
+    box.innerHTML='';for(const x of L){const b=document.createElement('button');b.textContent=[x.name,x.admin1,x.country_code].filter(Boolean).join(', ')+(x.postcodes&&/^\d/.test(q)?' ('+q+')':'');
+      b.onclick=()=>{S.lat=+(+x.latitude).toFixed(4);S.lon=+(+x.longitude).toFixed(4);S.spot='c';box.innerHTML='';$('spotNote').textContent='Using '+b.textContent+' (town center). Save it as a spot if you’ll use it again.';re()};box.append(b)}}
+  catch(e){box.textContent='Search isn’t working right now. Try “Use my location” or type the latitude and longitude.'}}
+$('bFind').onclick=find;$('q').onkeydown=e=>{if(e.key==='Enter')find()};
+const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
+function addSpots(list){let n=0;for(const x of list){if(!Array.isArray(x)||typeof x[0]!=='string'||!isFinite(+x[1])||!isFinite(+x[2]))continue;const name=x[0].slice(0,60);const i=S.my.findIndex(m=>m[0]===name);if(i>=0)S.my[i]=[name,+x[1],+x[2]];else S.my.push([name,+x[1],+x[2]]);n++}return n}
+function importFrom(text){const m=String(text).match(/spots=([A-Za-z0-9_-]+)/);if(!m)return -1;try{return addSpots(JSON.parse(unb64(m[1])))}catch(e){return -1}}
+$('bExport').onclick=async()=>{if(!S.my.length){$('spotNote').textContent='Save a spot first.';return}const link=location.origin+location.pathname+'#spots='+b64(JSON.stringify(S.my));$('impTxt').value=link;
+  try{await navigator.clipboard.writeText(link);$('bExport').textContent='Link copied'}catch(e){$('impTxt').select();$('bExport').textContent='Select & copy the link below'}setTimeout(()=>$('bExport').textContent='Copy my spots link',2500)};
+$('bImport').onclick=()=>{const n=importFrom($('impTxt').value);$('spotNote').textContent=n<0?'That doesn’t look like a spots link.':`Added ${n} spot${n===1?'':'s'}.`;if(n>0){S.spot='m'+(S.my.length-1);const s=S.my[S.my.length-1];S.lat=s[1];S.lon=s[2]}re()};
+$('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;re()};
 $('lat').onchange=$('lon').onchange=()=>{S.lat=parseFloat($('lat').value);S.lon=parseFloat($('lon').value);S.spot='c';re()};
 $('bLoc').onclick=()=>{if(!navigator.geolocation){$('spotNote').textContent='Location isn’t available in this browser.';return}$('spotNote').textContent='Finding your location…';
   navigator.geolocation.getCurrentPosition(p=>{S.lat=+p.coords.latitude.toFixed(5);S.lon=+p.coords.longitude.toFixed(5);S.spot='c';$('spotNote').textContent=`Got it (±${Math.round(p.coords.accuracy)} m).`;re()},()=>{$('spotNote').textContent='Couldn’t get your location. Check that location is allowed for this site.'},{enableHighAccuracy:true,timeout:15000})};
 $('bSave').onclick=()=>{if(!isFinite(parseFloat(S.lat))){$('spotNote').textContent='Set a location first.';return}
   const box=$('spotNote');box.innerHTML='';const inp=document.createElement('input');inp.placeholder='Name this spot';inp.id='saveName';const ok=document.createElement('button');ok.textContent='Save';ok.style.marginTop='6px';
-  ok.onclick=()=>{const v=inp.value.trim();if(!v)return;S.my.push([v,+S.lat,+S.lon]);S.spot='m'+(S.my.length-1);box.textContent='Saved “'+v+'”.';re()};box.append(inp,ok);inp.focus()};
-(function init(){const t=new Date(),d=new Date(t.getTime()+(t.getHours()>=12?864e5:0));$('date').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;$('tm').dataset.auto='1';fill();spotNote();render()})();
+  ok.onclick=()=>{const v=inp.value.trim().slice(0,60);if(!v)return;S.my.push([v,+S.lat,+S.lon]);S.spot='m'+(S.my.length-1);box.textContent='Saved “'+v+'”.';re()};box.append(inp,ok);inp.focus()};
+(function init(){const t=new Date(),d=new Date(t.getTime()+(t.getHours()>=12?864e5:0));$('date').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;$('tm').dataset.auto='1';
+  fill();spotNote();if(!hashImport())render()})();
+function hashImport(){if(!location.hash.includes('spots='))return false;const n=importFrom(location.hash);try{history.replaceState(null,'',location.pathname)}catch(e){}if(n>0){S.spot='m0';S.lat=S.my[0][1];S.lon=S.my[0][2]}fill();$('spotNote').textContent=n>0?`Added ${n} spot${n===1?'':'s'} to this device.`:'That spots link didn’t work.';render();return true}
+window.addEventListener('hashchange',hashImport);
 }
 </script>
 </body></html>
