@@ -241,7 +241,7 @@ function ndPick(sceneEV){
   const fit=own.filter(f=>stopsOf(f)<=need+0.4);
   if(!fit.length)return{t:'No ND · bright',cls:'',res:need};
   const best=fit[fit.length-1],res=need-stopsOf(best);return{t:'ND'+best+(res>1?' · still bright':''),cls:'nd',res}}
-function lightLbl(g,el){if(g<=2)return el>-6?'Twilight':'Dark';if(g<50)return 'Dim';if(g<200)return el<12?'Golden':'Soft';if(g<500)return 'Bright';return 'Full sun'}
+function lightLbl(g,el){if(g<=2)return el>0?'Dim':el>-6?'Twilight':'Dark';if(g<50)return 'Dim';if(g<200)return el<12?'Golden':'Soft';if(g<500)return 'Bright';return 'Full sun'}
 function sceneEV(ghi){return ghi>2?Math.log2(ghi*120/2.5):null}
 
 /* ---------- compass ---------- */
