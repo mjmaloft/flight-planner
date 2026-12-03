@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MJM Aloft Flight Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a pilot's preflight kneeboard, calm and exact
+   IDEA: the card you clip to the controller before a sunrise flight
+   PICTURE: a compass rose with the sun's bearing and the headings to fly, beside the camera recipe
+   COLOUR and TYPE: MJM Aloft plum, coral sun, sky-blue headings; Fredoka titles, Nunito body
+   LAYOUT: inputs left, compass and recipe right; hour-by-hour table below; stacks on phones */
+:root{color-scheme:dark;--bg:#1d1829;--panel:#28213d;--panel2:#30284a;--ink:#f6f1ff;--mute:#bdb2da;--acc:#ff7a59;--sky:#7cc6ff;--ok:#5fd39a;--warn:#ffc857;--bad:#ff6b6b;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(4vw,14px) 48px}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:600 clamp(26px,4vw,36px)/1.05 Fredoka,sans-serif;margin:0}h1 span{color:var(--acc)}
+header p{margin:0;color:var(--mute);font-size:14px}
+h2{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stack{display:grid;gap:16px}
+label{display:block;font-weight:700;font-size:14px;color:var(--mute);margin:10px 0 4px}
+select,input{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:#1a1527;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--acc);margin:0}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600;color:var(--ink);font-size:15px}
+button{font:700 15px Nunito,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button.on{background:#4a3d70;border-color:var(--sky)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:38px;padding:0 10px}
+.recipe{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.recipe dt{color:var(--mute);font-weight:600;font-size:14px}.recipe dd{margin:0;font-weight:700}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.notes{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}.notes li{margin:3px 0}
+.compassWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+#compass{width:100%;aspect-ratio:1;display:block}
+.heads{display:grid;gap:8px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1f1930;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.head b{font:600 26px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}.head span{font-size:14px;color:var(--mute)}
+.head.sun b{color:var(--acc)}.head.fr b{color:var(--sky)}
+.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:8px;margin-top:12px}
+.times div{background:#1f1930;border-radius:10px;padding:6px 10px}.times small{display:block;color:var(--mute);font-size:13px}.times b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-size:13px;font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td.st{text-align:left}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px}
+.go{background:rgba(95,211,154,.18);color:var(--ok)}.caution{background:rgba(255,200,87,.18);color:var(--warn)}.nogo{background:rgba(255,107,107,.2);color:var(--bad)}
+.nd{background:rgba(124,198,255,.16);color:var(--sky)}
+tr.now td{background:rgba(255,122,89,.08)}
+#fcMsg{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+footer{margin-top:22px;font-size:13px;color:var(--mute)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.compassWrap{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:1fr 1fr}.head b{font-size:22px}}
+</style></head><body>
+<div class="wrap">
+<header><h1>MJM Aloft <span>Flight Planner</span></h1><p>Camera recipe, sun headings and ND picks for the next flight. Private test version.</p></header>
+<div class="grid">
+  <div class="stack">
+    <section class="card">
+      <h2>Drone and camera</h2>
+      <div class="two"><div><label for="drone">Drone</label><select id="drone"></select></div><div><label for="cam">Camera</label><select id="cam"></select></div></div>
+      <div class="chk" id="creatorRow"><input type="checkbox" id="creator"><label for="creator" style="margin:0;color:var(--ink)">512GB Creator Combo (unlocks H.264 ALL-I)</label></div>
+      <div class="two"><div><label for="res">Resolution</label><select id="res"></select></div><div><label for="fps">Frame rate</label><select id="fps"></select></div></div>
+      <div class="two"><div><label for="prof">Color profile</label><select id="prof"></select></div><div><label for="codec">Codec</label><select id="codec"></select></div></div>
+      <div id="apRow"><label for="ap">Aperture</label><select id="ap"></select></div>
+      <label>ND filters you own</label><div class="chips" id="filters"></div>
+    </section>
+    <section class="card">
+      <h2>Where and when</h2>
+      <label for="spot">Spot</label><select id="spot"></select>
+      <div class="two"><div><label for="lat">Latitude</label><input id="lat" inputmode="decimal"></div><div><label for="lon">Longitude</label><input id="lon" inputmode="decimal"></div></div>
+      <div class="seg" style="margin-top:10px"><button id="bLoc">Use my location</button><button id="bSave">Save as spot</button></div>
+      <p class="note" id="spotNote"></p>
+      <div class="two"><div><label for="date">Date</label><input type="date" id="date"></div><div><label for="sess">Session</label><select id="sess"><option value="rise">Sunrise</option><option value="set">Sunset</option><option value="day">Whole day</option></select></div></div>
+      <label for="tm">Flight time for headings</label><input type="time" id="tm">
+      <div class="three"><div><label for="wc">Caution mph</label><input id="wc" inputmode="numeric"></div><div><label for="wn">No-go mph</label><input id="wn" inputmode="numeric"></div><div><label for="alt">Altitude</label><select id="alt"><option value="80">80 m (262 ft)</option><option value="120" selected>120 m (394 ft)</option></select></div></div>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="card">
+      <h2>Sun and headings</h2>
+      <div class="compassWrap">
+        <svg id="compass" viewBox="0 0 300 300" role="img" aria-label="Compass showing sun bearing and suggested headings"></svg>
+        <div class="heads" id="heads"></div>
+      </div>
+      <div class="times" id="times"></div>
+      <p class="note">Headings are compass degrees (0–360, north = 0), the way Litchi's heading field takes them. ND picks never go darker than needed: log footage holds a slightly bright exposure better than a dark one.</p>
+    </section>
+    <section class="card">
+      <h2>Camera recipe</h2>
+      <dl class="recipe" id="recipe"></dl>
+      <ul class="notes" id="recNotes"></ul>
+    </section>
+  </div>
+</div>
+<section class="card" style="margin-top:16px">
+  <h2>Hour by hour</h2>
+  <p id="fcMsg">Loading forecast…</p>
+  <div class="scroll"><table id="tbl" hidden><thead><tr><th>Time</th><th>Sun</th><th>Light</th><th>Clouds L / M / H</th><th>Wind</th><th>Gust</th><th class="st">Fly?</th><th class="st">ND pick</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Wind is the forecast at your chosen altitude; gusts are only forecast at 10 m, so "Fly?" uses whichever is higher. ND picks estimate scene brightness from forecast sunlight for your recipe at base ISO; check the histogram before recording.</p>
+</section>
+<footer>Specs from DJI's published Mavic 4 Pro and Mini 5 Pro spec sheets. Forecast data from <a href="https://open-meteo.com/" style="color:var(--sky)">Open-Meteo</a>. Settings stay on this device.</footer>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const F24=[24,25,30,48,50,60];
+const DRONES={
+  m4p:{name:'DJI Mavic 4 Pro',wind:[20,24],filters:[8,16,32,64],allI:true,
+    prof:{normal:['Normal',100],hlg:['HLG',100],dlogm:['D-Log M',100],dlog:['D-Log',400]},
+    rate:{allI:['H.264 ALL-I','10-bit 4:2:2','up to 1200 Mbps'],h265:['H.265','10-bit 4:2:0','up to 180 Mbps'],h264:['H.264','8-bit 4:2:0','up to 90 Mbps']},
+    cams:{
+      hb:{name:'Hasselblad 28mm (main)',ap:[2,2.8,4,5.6,8,11],apDef:2.8,res:[
+        ['6K 6016×3384',F24,['allI','h265']],['DCI 4K 4096×2160',[...F24,120],['allI','h265']],['4K 3840×2160',[...F24,120],['allI','h265']],
+        ['FHD 1920×1080',F24,['allI','h265','h264']],['4K vertical 2160×3840',F24,['allI','h265']]]},
+      mt:{name:'Medium tele 70mm',ap:[2.8],apDef:2.8,res:[['4K 3840×2160',[...F24,120],['allI','h265']],['FHD 1920×1080',F24,['allI','h265','h264']],['2.7K vertical 1512×2688',F24,['allI','h265','h264']]]},
+      tele:{name:'Tele 168mm',ap:[2.8],apDef:2.8,res:[['4K 3840×2160',[...F24,100],['allI','h265']],['FHD 1920×1080',F24,['allI','h265','h264']],['2.7K vertical 1512×2688',F24,['allI','h265','h264']]]}}},
+  m5p:{name:'DJI Mini 5 Pro',wind:[15,20],filters:[8,32,128],allI:false,
+    prof:{normal:['Normal',100],hlg:['HLG',100],dlogm:['D-Log M',100]},
+    rate:{h265:['H.265','10-bit 4:2:0','up to 130 Mbps'],h264:['H.264','8-bit 4:2:0','up to 130 Mbps']},
+    cams:{main:{name:'1-inch 24mm',ap:[1.8],apDef:1.8,res:[['4K 3840×2160',[...F24,120],['h265']],['FHD 1920×1080',[...F24,120,240],['h264','h265']]]}}}
+};
+const SLOW={m4p:{hb:[120],mt:[120],tele:[100]},m5p:{main:[120,240]}};
+const ALLND=[4,8,16,32,64,128,256,1000];
+const SPOTS=[['Whipple Beach, Baxter',46.3437,-94.2853],['White Sand Lake, Baxter',46.357,-94.256],['Lum Park, Rice Lake (Brainerd)',46.3722,-94.1739],['Gull Lake (dam area)',46.4126,-94.3478],['North Long Lake',46.4505,-94.26],['Cross Lake',46.6597,-94.1136],['Stuart Lake',null,null]];
+const NTSC={24:'23.976',30:'29.97',48:'47.952',60:'59.94',120:'119.88',240:'239.76'};
+let S={drone:'m4p',cam:'hb',res:2,fps:30,prof:'dlogm',codec:'h265',ap:2.8,creator:false,own:{m4p:[8,16,32,64],m5p:[8,32,128]},wind:{m4p:[20,24],m5p:[15,20]},spot:'p0',lat:46.3437,lon:-94.2853,sess:'rise',alt:'120',my:[]};
+try{const s=JSON.parse(localStorage.getItem('mjmPlanner')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('mjmPlanner',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(t)}</option>`;
+const stopsOf=n=>Math.log2(n);
+
+/* ---------- sun math (after SunCalc / NOAA) ---------- */
+const rad=Math.PI/180,e=rad*23.4397;
+function sunPos(date,lat,lon){const d=date/864e5-0.5+2440588-2451545,M=rad*(357.5291+0.98560028*d),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI,
+  dec=Math.asin(Math.sin(L)*Math.sin(e)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),H=rad*(280.16+360.9856235*d)+lon*rad-ra,phi=lat*rad;
+  const el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H)),az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi));
+  return{el:el/rad,az:((az/rad)+180+360)%360}}
+function dayEvents(day,lat,lon){const ev={},keys=[['-6','blueStartAM','blueEndPM'],['-4','goldStartAM','goldEndPM'],['-0.833','rise','set'],['6','goldEndAM','goldStartPM']];
+  let prev=sunPos(day,lat,lon).el;
+  for(let m=1;m<=1440;m++){const t=new Date(day.getTime()+m*6e4),el=sunPos(t,lat,lon).el;
+    for(const[k,up,dn]of keys){const h=+k;if(prev<h&&el>=h&&!ev[up])ev[up]=t;if(prev>=h&&el<h)ev[dn]=t}prev=el}
+  let noon=day,best=-99;for(let m=0;m<1440;m+=5){const t=new Date(day.getTime()+m*6e4),el=sunPos(t,lat,lon).el;if(el>best){best=el;noon=t}}ev.noon=noon;ev.maxEl=best;return ev}
+const tfmt=t=>t?t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
+const deg=a=>String(Math.round(((a%360)+360)%360)).padStart(3,'0')+'°';
+const card=a=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round((((a%360)+360)%360)/22.5)%16];
+
+/* ---------- UI build ---------- */
+function D(){return DRONES[S.drone]}function CAM(){return D().cams[S.cam]}
+function fill(){
+  const d=D();if(!d.cams[S.cam])S.cam=Object.keys(d.cams)[0];const c=CAM();
+  $('drone').innerHTML=Object.entries(DRONES).map(([k,v])=>opt(k,v.name,k===S.drone)).join('');
+  $('cam').innerHTML=Object.entries(d.cams).map(([k,v])=>opt(k,v.name,k===S.cam)).join('');
+  $('creatorRow').hidden=!d.allI;$('creator').checked=!!S.creator;
+  if(S.res>=c.res.length)S.res=0;const r=c.res[S.res];
+  $('res').innerHTML=c.res.map((x,i)=>opt(i,x[0],i===S.res)).join('');
+  if(!r[1].includes(+S.fps))S.fps=r[1].includes(30)?30:r[1][0];
+  const slow=SLOW[S.drone][S.cam]||[];
+  $('fps').innerHTML=r[1].map(f=>opt(f,`${f} fps${NTSC[f]?' ('+NTSC[f]+')':''}${slow.includes(f)?' · slow-mo':''}`,f===+S.fps)).join('');
+  if(!d.prof[S.prof])S.prof='dlogm';
+  $('prof').innerHTML=Object.entries(d.prof).map(([k,v])=>opt(k,v[0],k===S.prof)).join('');
+  const codecs=allowedCodecs();if(!codecs.includes(S.codec))S.codec=codecs.includes('h265')?'h265':codecs[0];
+  $('codec').innerHTML=codecs.map(k=>opt(k,d.rate[k][0]+' · '+d.rate[k][1],k===S.codec)).join('');
+  if(!c.ap.includes(+S.ap))S.ap=c.apDef;
+  $('apRow').hidden=false;$('ap').innerHTML=c.ap.map(a=>opt(a,'f/'+a+(c.ap.length===1?' (fixed)':''),a===+S.ap)).join('');$('ap').disabled=c.ap.length===1;
+  const own=S.own[S.drone]||d.filters;
+  $('filters').innerHTML=ALLND.map(n=>`<button data-n="${n}" class="${own.includes(n)?'on':''}" aria-pressed="${own.includes(n)}">ND${n}</button>`).join('');
+  const w=S.wind[S.drone]||d.wind;$('wc').value=w[0];$('wn').value=w[1];
+  $('spot').innerHTML=SPOTS.map((s,i)=>opt('p'+i,s[0]+(s[1]==null?' (set location)':''),S.spot==='p'+i)).join('')+S.my.map((s,i)=>opt('m'+i,'★ '+s[0],S.spot==='m'+i)).join('')+opt('c','Custom location',S.spot==='c');
+  $('lat').value=S.lat??'';$('lon').value=S.lon??'';$('sess').value=S.sess;$('alt').value=S.alt;
+  recipe();
+}
+function allowedCodecs(){const d=D(),r=CAM().res[S.res],slow=(SLOW[S.drone][S.cam]||[]).includes(+S.fps);
+  let c=r[2].slice();if(!S.creator||!d.allI)c=c.filter(x=>x!=='allI');
+  if(S.prof!=='normal')c=c.filter(x=>x!=='h264');
+  if(S.drone==='m5p'&&slow)c=c.filter(x=>x!=='h264');
+  return c.length?c:['h265']}
+function camEV(){const iso=D().prof[S.prof][1],t=1/(2*S.fps);return Math.log2(S.ap*S.ap/t)-Math.log2(iso/100)}
+function recipe(){
+  const d=D(),c=CAM(),r=c.res[S.res],p=d.prof[S.prof],k=d.rate[S.codec],slow=(SLOW[S.drone][S.cam]||[]).includes(+S.fps);
+  const shut=2*S.fps;
+  const rows=[['Mode',`${r[0]} @ ${S.fps}${NTSC[S.fps]?' ('+NTSC[S.fps]+')':''} fps`],['Profile',`${p[0]} · ${k[1]}`],['Codec',`${k[0]} · ${k[2]}`],['Shutter',`1/${shut} (180°)`],['ISO',`${p[1]} (base for ${p[0]})`],['Aperture',`f/${S.ap}`],['Light needed',`about EV ${camEV().toFixed(1)} before any ND`]];
+  $('recipe').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  const n=[];
+  if(slow)n.push(`${S.fps} fps is a slow-motion mode: it plays back slowed down, and the ISO range is narrower.`);
+  if(S.prof==='dlog')n.push('D-Log starts at ISO 400, two stops above D-Log M, so it needs more ND in bright light.');
+  if(S.prof!=='normal')n.push('10-bit color only records in H.265'+(d.allI?' or H.264 ALL-I':'')+'; 8-bit H.264 is for Normal color.');
+  if(S.drone==='m5p')n.push('On the Mini 5 Pro, 4K and slow motion record in H.265 only.');
+  if(S.drone==='m4p'&&!S.creator)n.push('H.264 ALL-I (10-bit 4:2:2) is only on the Mavic 4 Pro 512GB Creator Combo; tick the box above if that’s yours.');
+  if(S.codec==='allI')n.push('ALL-I fills storage fast: about 9 GB a minute at the 1200 Mbps maximum.');
+  if(S.drone==='m4p'&&S.cam==='hb'&&S.ap>5.6)n.push('Past f/5.6 diffraction starts to soften the image; an ND usually looks better than stopping down this far.');
+  if(NTSC[S.fps])n.push(`Set your Resolve timeline to ${NTSC[S.fps]} fps to match this footage.`);
+  $('recNotes').innerHTML=n.map(x=>`<li>${esc(x)}</li>`).join('');
+  save();
+}
+function ndPick(sceneEV){
+  if(sceneEV==null)return{t:'No ND',cls:'',res:0};
+  const need=sceneEV-camEV(),own=(S.own[S.drone]||D().filters).slice().sort((a,b)=>a-b);
+  if(need<1.5)return{t:need<-1?'No ND · dim':'No ND',cls:'',res:need};
+  if(!own.length)return{t:`needs ~${need.toFixed(0)} stops`,cls:'nd',res:need};
+  const fit=own.filter(f=>stopsOf(f)<=need+0.4);
+  if(!fit.length)return{t:'No ND · bright',cls:'',res:need};
+  const best=fit[fit.length-1],res=need-stopsOf(best);return{t:'ND'+best+(res>1?' · still bright':''),cls:'nd',res}}
+function sceneEV(ghi){return ghi>2?Math.log2(ghi*120/2.5):null}
+
+/* ---------- compass ---------- */
+function compass(az,el){
+  const cx=150,cy=150,R=118,pt=(a,r)=>[cx+r*Math.sin(a*rad),cy-r*Math.cos(a*rad)];
+  let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1f1930" stroke="rgba(255,255,255,.18)" stroke-width="2"/>`;
+  for(let a=0;a<360;a+=15){const[x1,y1]=pt(a,R),[x2,y2]=pt(a,R-(a%90?7:14));s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,${a%90?.25:.5})" stroke-width="2"/>`}
+  for(const[a,t]of[[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const[x,y]=pt(a,R-30);s+=`<text x="${x}" y="${y+6}" text-anchor="middle" fill="#bdb2da" font-family="Fredoka,sans-serif" font-size="18" font-weight="600">${t}</text>`}
+  const arrow=(a,col,w,dash)=>{const[x,y]=pt(a,R-4);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash?' stroke-dasharray="6 7"':''}/>`};
+  s+=arrow(az+90,'rgba(124,198,255,.55)',3,1)+arrow(az-90,'rgba(124,198,255,.55)',3,1)+arrow(az+180,'#7cc6ff',5)+arrow(az,'#ff7a59',5);
+  const[sx,sy]=pt(az,R-4),up=el>-0.833;
+  s+=`<circle cx="${sx}" cy="${sy}" r="15" fill="${up?'#ff7a59':'#6b4a5e'}" stroke="#1d1829" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="6" fill="#f6f1ff"/>`;
+  s+=`<text x="${cx}" y="${cy+48}" text-anchor="middle" fill="#f6f1ff" font-family="Nunito,sans-serif" font-size="14" font-weight="700">Sun ${el.toFixed(1)}° ${Math.abs(el)<1?'on the horizon':el>0?'up':'below horizon'}</text>`;
+  $('compass').innerHTML=s}
+
+/* ---------- main render ---------- */
+let fc=null,fcKey='';
+function dayDate(){const v=$('date').value;const[y,m,dd]=v.split('-').map(Number);return new Date(y,m-1,dd)}
+function render(){
+  const lat=parseFloat(S.lat),lon=parseFloat(S.lon),ok=isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
+  if(!ok){$('heads').innerHTML='<p class="note">Pick a spot or enter a location to see sun times and headings.</p>';$('times').innerHTML='';$('compass').innerHTML='';$('fcMsg').textContent='Set a location to load the forecast.';$('tbl').hidden=true;return}
+  const day=dayDate(),ev=dayEvents(day,lat,lon);
+  if(!$('tm').value||$('tm').dataset.auto==='1'){const t=S.sess==='set'?ev.set:S.sess==='rise'?ev.rise:ev.noon;if(t){$('tm').value=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');$('tm').dataset.auto='1'}}
+  const[hh,mm]=$('tm').value.split(':').map(Number),when=new Date(day.getTime()+(hh*60+mm)*6e4),sp=sunPos(when,lat,lon);
+  compass(sp.az,sp.el);
+  $('heads').innerHTML=[['sun','Into the light (backlit)',sp.az],['fr','With the light (sun behind you)',sp.az+180],['','Side light, left',sp.az-90],['','Side light, right',sp.az+90]].map(([c,t,a])=>`<div class="head ${c}"><span>${esc(t)}<br>${card(a)}</span><b>${deg(a)}</b></div>`).join('')+`<p class="small" style="margin:0">At ${tfmt(when)}: sun bearing ${deg(sp.az)}, elevation ${sp.el.toFixed(1)}°.</p>`;
+  const T=[['Blue hour',ev.blueStartAM,ev.goldStartAM],['Golden hour',ev.goldStartAM,ev.goldEndAM],['Sunrise',ev.rise],['Sunset',ev.set],['Golden hour',ev.goldStartPM,ev.goldEndPM],['Blue hour',ev.goldEndPM,ev.blueEndPM]];
+  $('times').innerHTML=T.map(([n,a,b])=>`<div><small>${esc(n)}${b!==undefined?(a&&a<ev.noon?' AM':' PM'):''}</small><b>${tfmt(a)}${b!==undefined?' – '+tfmt(b):''}</b></div>`).join('');
+  table(day,lat,lon,ev);
+}
+async function table(day,lat,lon,ev){
+  const ds=$('date').value,key=[lat.toFixed(3),lon.toFixed(3),ds,S.alt].join('|');
+  const ahead=(day-new Date(new Date().toDateString()))/864e5;
+  if(ahead>15||ahead<-1){$('fcMsg').textContent='The forecast reaches about 16 days ahead. Sun times and headings above still work for any date.';$('tbl').hidden=true;return}
+  if(key!==fcKey){fcKey=key;fc=null;$('fcMsg').textContent='Loading forecast…';
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=shortwave_radiation,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,wind_speed_${S.alt}m,wind_gusts_10m,wind_direction_${S.alt}m,temperature_2m&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=auto&start_date=${ds}&end_date=${ds}`;
+    try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();if(key!==fcKey)return;fc=j}catch(e){$('fcMsg').textContent='Couldn’t load the forecast right now. Sun times and headings still work.';$('tbl').hidden=true;return}}
+  if(!fc)return;
+  const h=fc.hourly,W=S.wind[S.drone]||D().wind;let from=0,to=24;
+  if(S.sess==='rise'&&ev.blueStartAM){from=ev.blueStartAM.getHours();to=from+5}else if(S.sess==='set'&&ev.blueEndPM){to=ev.blueEndPM.getHours()+1;from=to-5}
+  const nowH=new Date();const rows=[];
+  for(let i=0;i<h.time.length;i++){const t=new Date(h.time[i]),hr=t.getHours();if(hr<from||hr>=to)continue;
+    const mid=new Date(t.getTime()+0),el=sunPos(mid,lat,lon).el,ws=h[`wind_speed_${S.alt}m`][i],g=h.wind_gusts_10m[i],wd=h[`wind_direction_${S.alt}m`][i],worst=Math.max(ws??0,g??0);
+    const st=worst>=+W[1]?['nogo','No-go']:worst>=+W[0]?['caution','Caution']:['go','Go'];
+    const nd=ndPick(sceneEV(h.shortwave_radiation[i]??0));
+    const isNow=Math.abs(t-nowH)<18e5;
+    rows.push(`<tr${isNow?' class="now"':''}><td>${esc(tfmt(t))}</td><td>${el.toFixed(0)}°</td><td>${Math.round(h.shortwave_radiation[i]??0)} W/m²</td><td>${h.cloud_cover_low[i]} / ${h.cloud_cover_mid[i]} / ${h.cloud_cover_high[i]}%</td><td>${Math.round(ws)} mph ${card(wd)}</td><td>${Math.round(g)} mph</td><td class="st"><span class="pill ${st[0]}">${st[1]}</span></td><td class="st"><span class="pill ${nd.cls}">${esc(nd.t)}</span></td></tr>`)}
+  $('tbl').querySelector('tbody').innerHTML=rows.join('');$('tbl').hidden=!rows.length;
+  $('fcMsg').textContent=rows.length?`Forecast for ${new Date(day).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}, ${S.alt} m wind, caution at ${W[0]} mph and no-go at ${W[1]} mph for the ${D().name}.`:'No forecast hours in this window.';
+}
+
+/* ---------- events ---------- */
+const re=()=>{fill();render()};
+$('drone').onchange=e=>{S.drone=e.target.value;S.cam=Object.keys(D().cams)[0];S.res=0;re()};
+$('cam').onchange=e=>{S.cam=e.target.value;S.res=0;re()};
+$('res').onchange=e=>{S.res=+e.target.value;re()};
+$('fps').onchange=e=>{S.fps=+e.target.value;re()};
+$('prof').onchange=e=>{S.prof=e.target.value;re()};
+$('codec').onchange=e=>{S.codec=e.target.value;re()};
+$('ap').onchange=e=>{S.ap=+e.target.value;re()};
+$('creator').onchange=e=>{S.creator=e.target.checked;re()};
+$('filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n,own=(S.own[S.drone]||D().filters).slice(),i=own.indexOf(n);if(i<0)own.push(n);else own.splice(i,1);S.own[S.drone]=own;re()};
+$('wc').onchange=$('wn').onchange=()=>{S.wind[S.drone]=[+$('wc').value||D().wind[0],+$('wn').value||D().wind[1]];re()};
+$('alt').onchange=e=>{S.alt=e.target.value;re()};
+$('sess').onchange=e=>{S.sess=e.target.value;$('tm').dataset.auto='1';re()};
+$('date').onchange=()=>{$('tm').dataset.auto='1';render()};
+$('tm').onchange=()=>{$('tm').dataset.auto='0';render()};
+function spotNote(){const s=S.spot;$('spotNote').textContent=typeof s==='string'&&s[0]==='p'?(SPOTS[+s.slice(1)][1]==null?'Location not set yet: use “Use my location” at the spot, then “Save as spot”.':'Approximate location. At the launch spot, tap “Use my location”, then “Save as spot” for exact headings.'):''}
+$('spot').onchange=e=>{const v=e.target.value;S.spot=v;if(v[0]==='p'){const s=SPOTS[+v.slice(1)];S.lat=s[1];S.lon=s[2]}else if(v[0]==='m'){const s=S.my[+v.slice(1)];S.lat=s[1];S.lon=s[2]}spotNote();re()};
+$('lat').onchange=$('lon').onchange=()=>{S.lat=parseFloat($('lat').value);S.lon=parseFloat($('lon').value);S.spot='c';re()};
+$('bLoc').onclick=()=>{if(!navigator.geolocation){$('spotNote').textContent='Location isn’t available in this browser.';return}$('spotNote').textContent='Finding your location…';
+  navigator.geolocation.getCurrentPosition(p=>{S.lat=+p.coords.latitude.toFixed(5);S.lon=+p.coords.longitude.toFixed(5);S.spot='c';$('spotNote').textContent=`Got it (±${Math.round(p.coords.accuracy)} m).`;re()},()=>{$('spotNote').textContent='Couldn’t get your location. Check that location is allowed for this site.'},{enableHighAccuracy:true,timeout:15000})};
+$('bSave').onclick=()=>{if(!isFinite(parseFloat(S.lat))){$('spotNote').textContent='Set a location first.';return}
+  const box=$('spotNote');box.innerHTML='';const inp=document.createElement('input');inp.placeholder='Name this spot';inp.id='saveName';const ok=document.createElement('button');ok.textContent='Save';ok.style.marginTop='6px';
+  ok.onclick=()=>{const v=inp.value.trim();if(!v)return;S.my.push([v,+S.lat,+S.lon]);S.spot='m'+(S.my.length-1);box.textContent='Saved “'+v+'”.';re()};box.append(inp,ok);inp.focus()};
+(function init(){const t=new Date(),d=new Date(t.getTime()+(t.getHours()>=12?864e5:0));$('date').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;$('tm').dataset.auto='1';fill();spotNote();render()})();
+}
+</script>
+</body></html>
