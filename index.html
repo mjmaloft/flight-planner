@@ -68,7 +68,7 @@ tr.now td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
 footer{margin-top:22px;font-size:13px;color:var(--mute)}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.compassWrap{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:1fr 1fr}.head b{font-size:22px}}
-</style></head><body>
+.sub{display:block;font-size:11px;opacity:.6;font-weight:400}.cold{color:#4aa3e8;font-weight:600}</style></head><body>
 <div class="wrap">
 <header><h1>MJM Aloft <span>Flight Planner</span></h1><p>Camera recipe, sun headings and ND picks for the next flight. Beta. Feedback welcome in the comments on <a href="https://www.youtube.com/@MJM_Aloft" style="color:var(--sky)">MJM Aloft</a>.</p><div class="themes" id="themes" role="group" aria-label="Color theme"><button data-t="dark">Dark</button><button data-t="sunny">Sunny</button><button data-t="dawn">Dawn</button><button data-t="night">Night red</button></div></header>
 <div class="grid">
@@ -122,9 +122,9 @@ footer{margin-top:22px;font-size:13px;color:var(--mute)}
 <section class="card" style="margin-top:16px">
   <h2>Hour by hour</h2>
   <p id="fcMsg">Loading forecast…</p>
-  <div class="scroll"><table id="tbl" hidden><thead><tr><th>Time</th><th>Sun</th><th>Light</th><th>Clouds L / M / H</th><th>Wind</th><th>Gust</th><th class="st">Fly?</th><th class="st">ND pick</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="tbl" hidden><thead><tr><th>Time</th><th class="st">Fly?</th><th class="st">ND pick</th><th>Light</th><th>Temp</th><th>Wind</th><th>Gust</th><th>Clouds L / M / H</th><th>Sun</th></tr></thead><tbody></tbody></table></div>
   <div class="seg" style="margin-top:10px;max-width:260px"><button id="bMore" hidden>Show more hours</button></div>
-  <p class="small">Wind is the forecast at your chosen altitude; gusts are only forecast at 10 m, so "Fly?" uses whichever is higher. ND picks estimate scene brightness from forecast sunlight for your recipe at base ISO; check the histogram before recording.</p>
+  <p class="small">Wind is the forecast at your chosen altitude; gusts are only forecast at 10 m, so "Fly?" uses whichever is higher. Light is forecast sunlight (W/m² underneath: about 0 at night, 50–200 in golden or soft light, 900 in full summer sun). ❄ marks hours below 50°F, when batteries drain faster: keep them warm until takeoff. ND picks estimate scene brightness from forecast sunlight for your recipe at base ISO; check the histogram before recording.</p>
 </section>
 <footer>Specs from DJI's published Mavic 4 Pro, Mini 5 Pro and Air 3S spec sheets. Weather data by <a href="https://open-meteo.com/" style="color:var(--sky)">Open-Meteo.com</a> (CC BY 4.0). Sun position formulas adapted from <a href="https://github.com/mourner/suncalc" style="color:var(--sky)">SunCalc</a> by Vladimir Agafonkin (BSD-2-Clause). Place search based on GeoNames. Inspired by <a href="https://afterglow.johnstonaerial.com/" style="color:var(--sky)">Afterglow</a> by Johnston Aerial. Settings stay on this device.</footer>
 </div>
@@ -241,6 +241,7 @@ function ndPick(sceneEV){
   const fit=own.filter(f=>stopsOf(f)<=need+0.4);
   if(!fit.length)return{t:'No ND · bright',cls:'',res:need};
   const best=fit[fit.length-1],res=need-stopsOf(best);return{t:'ND'+best+(res>1?' · still bright':''),cls:'nd',res}}
+function lightLbl(g,el){if(g<=2)return el>-6?'Twilight':'Dark';if(g<50)return 'Dim';if(g<200)return el<12?'Golden':'Soft';if(g<500)return 'Bright';return 'Full sun'}
 function sceneEV(ghi){return ghi>2?Math.log2(ghi*120/2.5):null}
 
 /* ---------- compass ---------- */
@@ -289,7 +290,8 @@ async function table(day,lat,lon,ev){
     const st=worst>=+W[1]?['nogo','No-go']:worst>=+W[0]?['caution','Caution']:['go','Go'];
     const nd=ndPick(sceneEV(h.shortwave_radiation[i]??0));
     const isNow=Math.abs(t-nowH)<18e5;
-    rows.push(`<tr${isNow?' class="now"':''}><td>${esc(tfmt(t))}</td><td>${el.toFixed(0)}°</td><td>${Math.round(h.shortwave_radiation[i]??0)} W/m²</td><td>${h.cloud_cover_low[i]} / ${h.cloud_cover_mid[i]} / ${h.cloud_cover_high[i]}%</td><td>${Math.round(ws)} mph ${card(wd)}</td><td>${Math.round(g)} mph</td><td class="st"><span class="pill ${st[0]}">${st[1]}</span></td><td class="st"><span class="pill ${nd.cls}">${esc(nd.t)}</span></td></tr>`)}
+    const ghi=h.shortwave_radiation[i]??0,lt=lightLbl(ghi,el),tf=h.temperature_2m?h.temperature_2m[i]:null,cold=tf!=null&&tf<50;
+    rows.push(`<tr${isNow?' class="now"':''}><td>${esc(tfmt(t))}</td><td class="st"><span class="pill ${st[0]}">${st[1]}</span></td><td class="st"><span class="pill ${nd.cls}">${esc(nd.t)}</span></td><td>${lt}<span class="sub">${Math.round(ghi)} W/m²</span></td><td${cold?' class="cold" title="Cold: keep batteries warm until takeoff; expect shorter flights"':''}>${tf==null?'–':Math.round(tf)+'°F'}${cold?' ❄':''}</td><td>${Math.round(ws)} mph ${card(wd)}</td><td>${Math.round(g)} mph</td><td>${h.cloud_cover_low[i]} / ${h.cloud_cover_mid[i]} / ${h.cloud_cover_high[i]}%</td><td>${el.toFixed(0)}°</td></tr>`)}
   $('tbl').querySelector('tbody').innerHTML=rows.join('');$('tbl').hidden=!rows.length;
   $('fcMsg').textContent=rows.length?`Forecast for ${new Date(day).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}, ${S.alt} m wind, caution at ${W[0]} mph and no-go at ${W[1]} mph for the ${D().name}.`:'No forecast hours in this window.';
 }
